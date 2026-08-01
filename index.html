@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOPSERVICE — App de Gestión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F4EF;
+    --surface:#FFFFFF;
+    --line:#E4E0D6;
+    --navy:#1F4E78;
+    --navy-dark:#173B5C;
+    --orange:#E07B39;
+    --green:#2E7D46;
+    --red:#B23A3A;
+    --ink:#1A2B3D;
+    --muted:#6B7A8D;
+    --tick:#C9C2B2;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink);}
+
+  .ts-root{
+    max-width:520px;
+    margin:0 auto;
+    position:relative;
+    padding-bottom:88px;
+    min-height:100vh;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .ts-header{
+    background:var(--navy);
+    color:#fff;
+    padding:16px 18px 20px;
+    border-bottom:4px solid var(--orange);
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap:12px;
+  }
+  .ts-brand{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:0.3px;
+    line-height:1.15;
+  }
+  .ts-brand span{color:var(--orange);}
+  .ts-sub{
+    font-size:10.5px;
+    color:#C9D6E3;
+    margin-top:2px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+
+  .ts-view{display:none; padding:16px 14px 8px;}
+  .ts-view.active{display:block;}
+
+  .ts-section-title{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--navy);
+    margin:16px 0 10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .ts-section-title::after{content:""; flex:1; height:1px; background:var(--line);}
+
+  .gauge-card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; text-align:center;}
+  .gauge-label{font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); font-weight:600;}
+  .gauge-value{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:28px; color:var(--navy-dark); margin-top:4px;}
+
+  .kpi-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+  .kpi-card{background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:10px; padding:11px 12px;}
+  .kpi-card.orange{border-left-color:var(--orange);}
+  .kpi-card.green{border-left-color:var(--green);}
+  .kpi-label{font-size:10.5px; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); font-weight:600;}
+  .kpi-value{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:18px; margin-top:5px;}
+
+  .ts-form{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px; display:grid; gap:10px;}
+  .field label{display:block; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); font-weight:600; margin-bottom:4px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:10px; border:1px solid var(--line); border-radius:8px;
+    font-family:'Inter',sans-serif; font-size:14px; background:#FCFBF8; color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:44px;}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--orange); outline-offset:1px; background:#fff;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+  .ts-btn{
+    background:var(--orange); color:#fff; border:none; border-radius:8px; padding:12px;
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:14px; letter-spacing:0.5px;
+    text-transform:uppercase; cursor:pointer; width:100%; text-align:center;
+  }
+  .ts-btn:active{filter:brightness(0.92);}
+  .ts-btn.secondary{background:var(--navy);}
+  .ts-btn.sync-btn{padding:6px 12px; font-size:11px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); width:auto;}
+
+  .entry{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .entry-title{font-size:13.5px; font-weight:600;}
+  .entry-sub{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .entry-amounts{text-align:right; font-family:'JetBrains Mono',monospace;}
+  .entry-monto{font-weight:700; font-size:14px; color:var(--navy-dark);}
+  .entry-del{background:none; border:none; color:var(--red); font-size:16px; cursor:pointer;}
+  .empty-state{text-align:center; color:var(--muted); font-size:13px; padding:22px 10px; border:1px dashed var(--tick); border-radius:10px;}
+
+  .service-tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .service-tab{flex:1; text-align:center; padding:9px 4px; border-radius:8px; border:1px solid var(--line); background:var(--surface); font-size:11.5px; font-weight:600; color:var(--muted); cursor:pointer;}
+  .service-tab.active{color:#fff;}
+  .service-tab.active[data-svc="ventas"]{background:var(--navy); border-color:var(--navy);}
+  .service-tab.active[data-svc="topo"]{background:var(--green); border-color:var(--green);}
+  .service-tab.active[data-svc="tecnico"]{background:#000; border-color:#000;}
+
+  .ts-tabbar{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px;
+    background:#fff; border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:10px 0; z-index:100;
+  }
+  .tab-btn{background:none; border:none; color:var(--muted); font-family:'Oswald',sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; cursor:pointer; padding:6px 12px; border-radius:6px;}
+  .tab-btn.active{color:var(--orange); background:#FFF3EB;}
+
+  @media print {
+    body * { display: none !important; }
+    #print-area, #print-area * { display: block !important; }
+    #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; font-family:'Inter',sans-serif; background:white; }
+    .print-table { width:100%; border-collapse:collapse; margin-top:20px; }
+    .print-table th, .print-table td { border:1px solid #000; padding:8px; text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ts-root">
+  <div class="ts-header">
+    <div>
+      <div class="ts-brand">TOP<span>SERVICE</span></div>
+      <div class="ts-sub">Edificaciones & Topografía</div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="ts-btn sync-btn" onclick="exportarDatos()">↑ Exp</button>
+      <button class="ts-btn sync-btn" onclick="document.getElementById('importFile').click()">↓ Imp</button>
+      <input type="file" id="importFile" style="display:none" onchange="importarDatos(this)">
+    </div>
+  </div>
+
+  <!-- SECCIÓN 1: FINANZAS -->
+  <div id="view-finanzas" class="ts-view active">
+    <div class="gauge-card">
+      <div class="gauge-label">Balance Neto Actual</div>
+      <div id="val-balance" class="gauge-value">S/. 0.00</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Total Ingresos</div>
+        <div id="val-ingresos" class="kpi-value" style="color:var(--green)">S/. 0.00</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">Total Egresos</div>
+        <div id="val-egresos" class="kpi-value" style="color:var(--orange)">S/. 0.00</div>
+      </div>
+    </div>
+    <div class="ts-section-title">Registrar Movimiento</div>
+    <form class="ts-form" onsubmit="agregarFinanza(event)">
+      <div class="row2">
+        <div class="field">
+          <label>Tipo</label>
+          <select id="fin-tipo"><option value="ingreso">Ingreso (+)</option><option value="egreso">Egreso (-)</option></select>
+        </div>
+        <div class="field">
+          <label>Monto (S/.)</label>
+          <input type="number" id="fin-monto" step="0.01" required>
+        </div>
+      </div>
+      <div class="field">
+        <label>Concepto / Detalle</label>
+        <input type="text" id="fin-concepto" placeholder="Ej. Pago servicio técnico" required>
+      </div>
+      <button type="submit" class="ts-btn">Guardar Operación</button>
+    </form>
+    <div class="ts-section-title">Historial de Caja</div>
+    <div id="lista-finanzas"></div>
+  </div>
+
+  <!-- SECCIÓN 2: INVENTARIO -->
+  <div id="view-inventario" class="ts-view">
+    <div class="ts-section-title">Añadir Equipo</div>
+    <form class="ts-form" onsubmit="agregarEquipo(event)">
+      <div class="field">
+        <label>Nombre del Equipo</label>
+        <input type="text" id="eq-nombre" placeholder="Ej. Estación Total" required>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Cantidad</label>
+          <input type="number" id="eq-cantidad" min="1" required>
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select id="eq-estado">
+            <option value="Disponible">Disponible</option>
+            <option value="En Uso">En Uso</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="ts-btn secondary">Registrar Equipo</button>
+    </form>
+    <div class="ts-section-title">Lista de Equipos</div>
+    <div id="lista-equipos"></div>
+  </div>
+
+  <!-- SECCIÓN 3: COTIZADOR -->
+  <div id="view-cotizador" class="ts-view">
+    <div class="ts-section-title">Nueva Cotización</div>
+    <form class="ts-form" onsubmit="generarCotizacion(event)">
+      <div class="field">
+        <label>Cliente / Empresa</label>
+        <input type="text" id="cot-cliente" required>
+      </div>
+      <div class="row2">
+        <div class="field">
